@@ -5,6 +5,12 @@
   "assets": {
     "directory": "./public"
   },
+  "routes": [
+    {
+      "pattern": "race.chubbyedu.com",
+      "custom_domain": true
+    }
+  ],
   "observability": {
     "enabled": true
   }

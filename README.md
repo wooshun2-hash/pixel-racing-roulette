@@ -10,6 +10,7 @@
 - **아케이드 UI & 16비트 칩튠 사운드**: 실시간 99명 리더보드, 차량 클릭 추적, 레이더 미니맵, 스마트 이름표, 1등 우승/꼴찌 당첨 모드, 당첨자 제외 연속 라운드
 
 ## 라이브 데모
+- https://race.chubbyedu.com
 - https://pixel-racing-roulette.wooshun2-classroom.workers.dev
 
 ## 로컬 실행
