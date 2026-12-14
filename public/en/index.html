@@ -116,6 +116,15 @@
             </div>
 
             <div class="setting-group">
+              <label class="setting-label">How many picked</label>
+              <div class="stepper">
+                <button id="pick-minus" class="seg-btn" type="button" aria-label="Pick fewer">−</button>
+                <span class="stepper-val"><strong id="pick-count-val">1</strong></span>
+                <button id="pick-plus" class="seg-btn" type="button" aria-label="Pick more">+</button>
+              </div>
+            </div>
+
+            <div class="setting-group">
               <label class="setting-label">Race length</label>
               <div class="segmented" data-setting="duration">
                 <button class="seg-btn" data-value="35">⚡ 35s</button>
@@ -162,7 +171,7 @@
             <button id="btn-start-race" class="px-btn-start">
               <span class="start-flag">🏁</span>
               <span>RACE START!</span>
-              <span id="start-btn-sub" class="start-sub">8 racers · about 1 min</span>
+              <span id="start-btn-sub" class="start-sub">8 racers · pick 1 · about 1 min</span>
             </button>
           </div>
         </div>
@@ -269,6 +278,7 @@
       <div class="results-header">
         <div class="results-badge" id="results-mode-badge">🏆 GRAND PRIX WINNER</div>
         <h2 id="results-headline" class="results-headline">Liam wins!</h2>
+        <div id="results-picked" class="results-picked hidden"></div>
         <p id="results-subline" class="results-subline">Grand Prix Circuit · Race time 01:00.4</p>
       </div>
 

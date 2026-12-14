@@ -578,9 +578,54 @@ body.crt-on .crt-overlay {
 
 .settings-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1.25fr 0.8fr 1fr 1fr;
   gap: 12px;
   padding: 12px 14px 10px;
+}
+
+.stepper {
+  display: flex;
+  align-items: stretch;
+  background: #100e1c;
+  border: 2px solid var(--border-dark);
+  padding: 2px;
+  gap: 2px;
+}
+.stepper .seg-btn { flex: 0 0 34px; font-size: 16px; color: var(--text-main); }
+.stepper .seg-btn:disabled { opacity: 0.3; cursor: default; }
+.stepper-val {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-family: var(--font-ko);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.stepper-val strong { color: #ffd23f; font-size: 15px; }
+.results-picked {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-height: 96px;
+  overflow-y: auto;
+  margin: 8px auto 2px;
+  max-width: 720px;
+}
+.results-picked.hidden { display: none; }
+.picked-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-ko);
+  font-size: 13px;
+  font-weight: 700;
+  color: #1b1830;
+  background: #ffd23f;
+  border: 2px solid #000;
+  padding: 3px 8px;
 }
 
 .setting-group {
@@ -1371,3 +1416,6 @@ body.crt-on .crt-overlay {
     font-size: 15px;
   }
 }
+
+.hud-pill,
+.hud-map-name { white-space: nowrap; }
