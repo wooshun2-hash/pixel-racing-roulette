@@ -43,7 +43,7 @@
     duration: 60,
     chaos: 'high',
     speedMult: 1,
-    labelMode: 'smart',
+    labelMode: 'all',
     crtOn: false,
     sfxOn: true,
     bgmOn: true,
@@ -694,7 +694,7 @@
 
     // Label mode toggle
     $('btn-labels').addEventListener('click', () => {
-      const order = ['smart', 'all', 'off'];
+      const order = ['all', 'smart', 'off'];
       const labels = L({ smart: '이름:스마트', all: '이름:전체', off: '이름:숨김' }, { smart: 'Names: smart', all: 'Names: all', off: 'Names: off' });
       const next = order[(order.indexOf(state.labelMode) + 1) % order.length];
       state.labelMode = next;

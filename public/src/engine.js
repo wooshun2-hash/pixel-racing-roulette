@@ -53,7 +53,7 @@
       this.speedMult = 1;
       this.cameraMode = 'leader'; // 'leader' | 'full' | 'tail'
       this.followRacerId = null;
-      this.labelMode = 'smart'; // 'smart' | 'all' | 'off'
+      this.labelMode = 'all'; // 'all' | 'smart' | 'off'
 
       // Timers & Telemetry
       this.countdownTimer = 0;
@@ -112,7 +112,7 @@
 
       const bodyKeys = window.PixelRace.Sprites.BODY_KEYS;
       const palettes = window.PixelRace.Sprites.PALETTES;
-      const cols = entries.length <= 12 ? 3 : entries.length <= 36 ? 4 : 5;
+      const cols = entries.length <= 20 ? 3 : 4;
       const halfRoad = this.map.roadWidth * 0.5 - 10;
 
       this.racers = entries.map((p, idx) => {
@@ -121,8 +121,9 @@
         const col = gridSlot % cols;
         const laneFrac = cols === 1 ? 0 : (col / (cols - 1)) * 2 - 1;
         const lateral = laneFrac * (halfRoad * 0.85);
-        // Compact grid stagger so 99 racers all start cleanly near start line
-        const startS = -16 - row * (entries.length > 50 ? 11 : 16) - (col % 2) * 3;
+        // Staggered grid with a car length plus a gap between rows so nobody overlaps
+        const rowGap = entries.length > 50 ? 22 : 26;
+        const startS = -18 - row * rowGap - (col % 2) * rowGap * 0.5;
         const pt = this.map.geometry.sampleAt(startS);
 
         return {
@@ -359,10 +360,19 @@
       // Measure leader & pack median s for subtle elastic pack tension in laps 1-2
       const leaderS = this.sortedRacers.length ? this.sortedRacers[0].s : 0;
       const progressFrac = clamp(leaderS / this.totalRaceDist, 0, 1);
+      // Pack median (unfinished cars) for pack-compression: front runners ease off, back markers push
+      const running = this.sortedRacers.filter((r) => !r.finished);
+      const medianS = running.length ? running[Math.floor(running.length / 2)].s : leaderS;
+      // Slipstream: a car close behind the car ahead of it gets a tow, so leads change hands
+      const draft = new Map();
+      for (let i = 1; i < running.length; i++) {
+        const gap = running[i - 1].s - running[i].s;
+        if (gap > 4 && gap < 70) draft.set(running[i].id, 0.09 * (1 - gap / 70) + 0.03);
+      }
 
       // Gentle global pace calibration during first 82% so 1-min race consistently lands ~58-63s
       let paceCalibration = 1.0;
-      if (this.raceTime > 4 && progressFrac < 0.82 && this.winMode === 'first') {
+      if (this.raceTime > 4 && progressFrac < 0.9 && this.winMode === 'first') {
         const expectedFrac = this.raceTime / this.targetDuration;
         const delta = expectedFrac - progressFrac;
         paceCalibration = clamp(1 + delta * 0.65, 0.86, 1.18);
@@ -389,19 +399,20 @@
         r.luckTimer -= dt;
         if (r.luckTimer <= 0) {
           r.luckTimer = 1.6 + Math.random() * 2.8;
-          r.luckSurge = (Math.random() - 0.5) * 0.24;
+          r.luckSurge = (Math.random() - 0.5) * 0.34;
         }
 
         const wave =
-          Math.sin(this.raceTime * r.waveFreqA + r.wavePhaseA) * 0.08 +
-          Math.sin(this.raceTime * r.waveFreqB + r.wavePhaseB) * 0.06;
+          Math.sin(this.raceTime * r.waveFreqA + r.wavePhaseA) * 0.10 +
+          Math.sin(this.raceTime * r.waveFreqB + r.wavePhaseB) * 0.07;
 
-        // Mild rubber-banding ONLY in early/mid race (fades to 0 in final 20% for pure thrilling finish!)
+        // Pack compression keeps the field close so places keep swapping (same rule for every car, so odds stay equal).
+        // Strong early, still present on the last lap, gone only for the final sprint.
         let elastic = 0;
-        const gapFromLeader = leaderS - r.s;
-        if (progressFrac < 0.82) {
-          const rubberStrength = (1 - progressFrac / 0.82) * 0.14;
-          elastic = clamp((gapFromLeader / (geom.totalLength * 0.45)) * rubberStrength, -0.04, rubberStrength);
+        if (progressFrac < 0.94) {
+          const rubberStrength = 0.2 * (progressFrac < 0.6 ? 1 : 1 - ((progressFrac - 0.6) / 0.34) * 0.75);
+          const gapFromPack = medianS - r.s;
+          elastic = clamp((gapFromPack / (geom.totalLength * 0.18)) * rubberStrength, -rubberStrength * 0.8, rubberStrength);
         }
 
         // Slight slowdown on sharp corners unless boosting
@@ -416,7 +427,7 @@
 
         // State machine & Random Event triggers
         r.eventCooldown -= dt;
-        let targetSpeed = this.baseSpeed * paceCalibration * (1 + wave + r.luckSurge + elastic - cornerDrag);
+        let targetSpeed = this.baseSpeed * paceCalibration * (1 + wave + r.luckSurge + elastic + (draft.get(r.id) || 0) - cornerDrag);
 
         if (r.state === 'normal') {
           r.spinAngle = lerp(r.spinAngle, 0, Math.min(1, dt * 8));
@@ -1130,7 +1141,7 @@
         const sp = toScreen(r.x, r.y);
         if (sp.x < -50 || sp.x > this.viewW + 50 || sp.y < -30 || sp.y > this.viewH + 30) continue;
 
-        const label = r.name.length > 9 ? r.name.slice(0, 8) + '…' : r.name;
+        const label = r.name.length > 12 ? r.name.slice(0, 11) + '…' : r.name;
         const textW = ctx.measureText(label).width;
         const boxW = Math.ceil(textW) + 12;
         const boxH = 16;
