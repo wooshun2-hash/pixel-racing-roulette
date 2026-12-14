@@ -247,7 +247,25 @@ body.crt-on .crt-overlay {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
+.hub-link,
+.langs a {
+  font-family: var(--font-ko);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-main);
+  text-decoration: none;
+  padding: 5px 8px;
+  border: 2px solid var(--border-dark);
+  background: #2c284a;
+}
+.hub-link:hover,
+.langs a:hover { filter: brightness(1.25); }
+.langs { display: flex; }
+.langs a + a { border-left: none; }
+.langs a[aria-current="page"] { background: #ffd23f; color: #1b1830; }
 
 /* ==========================================================================
    LOBBY LAYOUT

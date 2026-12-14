@@ -5,7 +5,7 @@
 (function () {
   window.PixelRace = window.PixelRace || {};
 
-  const SAMPLE_NAMES = [
+  const SAMPLE_NAMES = L([
     '민수', '지영', '철수', '영희', '도윤', '서연', '하준', '지아',
     '시우', '서윤', '예준', '하은', '주원', '민서', '지호', '수아',
     '유준', '다은', '현우', '채원', '건우', '소율', '우진', '예린',
@@ -19,7 +19,21 @@
     '라멘', '우동', '초밥', '타코', '카레', '김밥', '떡볶이', '순대',
     '호떡', '붕어빵', '번개', '폭풍', '혜성', '로켓', '터보', '니트로',
     '드리프트', '챔피언', '레전드',
-  ];
+  ], [
+    'Liam', 'Olivia', 'Noah', 'Emma', 'Oliver', 'Ava', 'Elijah', 'Sophia',
+    'James', 'Mia', 'Lucas', 'Amelia', 'Mason', 'Harper', 'Ethan', 'Evelyn',
+    'Logan', 'Ella', 'Jack', 'Chloe', 'Leo', 'Grace', 'Henry', 'Zoe',
+    'Owen', 'Lily', 'Wyatt', 'Nora', 'Caleb', 'Ruby', 'Ryan', 'Hazel',
+    'Isaac', 'Aria', 'Nathan', 'Layla', 'Dylan', 'Stella', 'Max', 'Ivy',
+    'Sam', 'Luna', 'Finn', 'Rosie', 'Theo', 'Maya', 'Eli', 'Willow',
+    'Jade', 'Toby', 'Iris', 'Ben', 'Sunny', 'Sky', 'Ocean', 'Star',
+    'Cocoa', 'Latte', 'Mocha', 'Cheese', 'Mango', 'Peach', 'Lemon', 'Kiwi',
+    'Grape', 'Cherry', 'Plum', 'Berry', 'Melon', 'Apple', 'Banana', 'Donut',
+    'Cookie', 'Macaron', 'Waffle', 'Pudding', 'Jelly', 'Candy', 'Burger', 'Pizza',
+    'Nugget', 'Noodle', 'Taco', 'Sushi', 'Curry', 'Pretzel', 'Bagel', 'Muffin',
+    'Pancake', 'Thunder', 'Storm', 'Comet', 'Rocket', 'Turbo', 'Nitro', 'Drift',
+    'Champ', 'Legend', 'Blaze',
+  ]);
 
   const MAX_RACERS = 99;
 
@@ -97,7 +111,7 @@
     const preview = $('roster-preview');
     const palettes = window.PixelRace.Sprites.PALETTES;
     if (list.length === 0) {
-      preview.innerHTML = '<div class="muted-text" style="padding:8px;">참가자를 2명 이상 입력해 주세요!</div>';
+      preview.innerHTML = `<div class="muted-text" style="padding:8px;">${L('참가자를 2명 이상 입력해 주세요!', 'Enter at least 2 racers!')}</div>`;
     } else {
       const html = list
         .map((p, i) => {
@@ -114,14 +128,14 @@
 
     const startBtn = $('btn-start-race');
     startBtn.disabled = list.length < 2;
-    const durLabel = state.duration === 60 ? '약 1분' : `약 ${state.duration}초`;
-    $('start-btn-sub').textContent = `${list.length}명 · ${durLabel}`;
+    const durLabel = state.duration === 60 ? L('약 1분', 'about 1 min') : L(`약 ${state.duration}초`, `about ${state.duration}s`);
+    $('start-btn-sub').textContent = L(`${list.length}명 · ${durLabel}`, `${list.length} racers · ${durLabel}`);
   }
 
   function setPreset(count) {
     const names = [];
     for (let i = 0; i < count; i++) {
-      names.push(SAMPLE_NAMES[i] || `레이서${i + 1}`);
+      names.push(SAMPLE_NAMES[i] || L(`레이서${i + 1}`, `Racer ${i + 1}`));
     }
     $('participants-input').value = count <= 12 ? names.join(', ') : names.join('\n');
     renderRosterPreview();
@@ -174,7 +188,7 @@
     });
 
     $('selected-map-meta').textContent = `${map.name} (${map.laps} LAP)`;
-    $('preview-map-name').textContent = `${map.name} — ${map.enName}`;
+    $('preview-map-name').textContent = L(`${map.name} — ${map.enName}`, map.name);
     $('preview-map-desc').textContent = map.desc;
     $('preview-map-tags').innerHTML = map.tags
       .map((t) => `<span class="map-tag">${escapeHtml(t)}</span>`)
@@ -256,13 +270,13 @@
 
         if (step > 0) {
           text.textContent = String(step);
-          sub.textContent = step === 3 ? '엔진 예열 중...' : step === 2 ? '출발 준비!' : '클러치 대기!';
+          sub.textContent = step === 3 ? L('엔진 예열 중...', 'Warming up engines...') : step === 2 ? L('출발 준비!', 'Get ready!') : L('클러치 대기!', 'Get set!');
           lamps.forEach((lamp, i) => {
             lamp.className = 'light-lamp' + (i < 4 - step ? ' red' : '');
           });
         } else {
           text.textContent = 'GO!!';
-          sub.textContent = '전속력 질주 개시!';
+          sub.textContent = L('전속력 질주 개시!', 'Full throttle!');
           lamps.forEach((lamp) => {
             lamp.className = 'light-lamp green';
           });
@@ -310,7 +324,7 @@
       onFollowChange(racer) {
         const banner = $('follow-banner');
         if (racer) {
-          $('follow-banner-text').textContent = `🎯 추적 중: #${String(racer.num).padStart(2, '0')} ${racer.name}`;
+          $('follow-banner-text').textContent = L('🎯 추적 중: ', '🎯 Following: ') + `#${String(racer.num).padStart(2, '0')} ${racer.name}`;
           banner.classList.remove('hidden');
         } else {
           banner.classList.add('hidden');
@@ -389,9 +403,9 @@
     $('follow-banner').classList.add('hidden');
 
     $('hud-map-name').textContent = map.name;
-    $('hud-mode-pill').textContent = state.winMode === 'last' ? '💀 꼴찌 당첨' : '🏆 1등 우승';
+    $('hud-mode-pill').textContent = state.winMode === 'last' ? L('💀 꼴찌 당첨', '💀 Last place') : L('🏆 1등 우승', '🏆 Winner');
     $('hud-leader-label').textContent = state.winMode === 'last' ? 'LAST' : '1ST';
-    $('sidebar-racers-count').textContent = `${state.participants.length}명`;
+    $('sidebar-racers-count').textContent = L(`${state.participants.length}명`, `${state.participants.length}`);
 
     engine.setLabelMode(state.labelMode);
     engine.startRace({
@@ -435,9 +449,9 @@
 
     $('results-mode-badge').textContent = isLastMode ? '💀 LAST PLACE PICKED' : '🏆 GRAND PRIX WINNER';
     $('results-headline').textContent = isLastMode
-      ? `💀 ${picked.name} 꼴찌 당첨!`
-      : `🏆 ${picked.name} 1등 우승!`;
-    $('results-subline').textContent = `${map.name} · 참가자 ${standings.length}명 · 경기 시간 ${formatTime(result.raceTime)}`;
+      ? L(`💀 ${picked.name} 꼴찌 당첨!`, `💀 ${picked.name} came last!`)
+      : L(`🏆 ${picked.name} 1등 우승!`, `🏆 ${picked.name} wins!`);
+    $('results-subline').textContent = L(`${map.name} · 참가자 ${standings.length}명 · 경기 시간 ${formatTime(result.raceTime)}`, `${map.name} · ${standings.length} racers · Race time ${formatTime(result.raceTime)}`);
 
     // Build Podium
     const podium = $('podium-section');
@@ -503,19 +517,19 @@
 
     $('awards-row').innerHTML = `
       <div class="award-card">
-        <div class="award-title">🚀 니트로 폭주족</div>
+        <div class="award-title">${L('🚀 니트로 폭주족', '🚀 Nitro Maniac')}</div>
         <div class="award-winner">${escapeHtml(topBoost.name)}</div>
-        <div class="award-stat">부스터 ${topBoost.stats.boosts}회</div>
+        <div class="award-stat">${L(`부스터 ${topBoost.stats.boosts}회`, `${topBoost.stats.boosts} boosts`)}</div>
       </div>
       <div class="award-card">
-        <div class="award-title">💥 오늘의 폭발왕</div>
+        <div class="award-title">${L('💥 오늘의 폭발왕', '💥 Boom King of the Day')}</div>
         <div class="award-winner">${escapeHtml(topBoom.name)}</div>
-        <div class="award-stat">폭발 ${topBoom.stats.booms}회</div>
+        <div class="award-stat">${L(`폭발 ${topBoom.stats.booms}회`, `${topBoom.stats.booms} booms`)}</div>
       </div>
       <div class="award-card">
-        <div class="award-title">🌀 오프로드 드리프트왕</div>
+        <div class="award-title">${L('🌀 오프로드 드리프트왕', '🌀 Off-road Drift King')}</div>
         <div class="award-winner">${escapeHtml(topSlip.name)}</div>
-        <div class="award-stat">트랙 이탈 ${topSlip.stats.slips}회</div>
+        <div class="award-stat">${L(`트랙 이탈 ${topSlip.stats.slips}회`, `${topSlip.stats.slips} slides`)}</div>
       </div>
     `;
 
@@ -681,7 +695,7 @@
     // Label mode toggle
     $('btn-labels').addEventListener('click', () => {
       const order = ['smart', 'all', 'off'];
-      const labels = { smart: '이름:스마트', all: '이름:전체', off: '이름:숨김' };
+      const labels = L({ smart: '이름:스마트', all: '이름:전체', off: '이름:숨김' }, { smart: 'Names: smart', all: 'Names: all', off: 'Names: off' });
       const next = order[(order.indexOf(state.labelMode) + 1) % order.length];
       state.labelMode = next;
       $('btn-labels').textContent = labels[next];
@@ -743,7 +757,7 @@
 
     // Pre-populate a friendly default 12-racer comma+newline example so user can start immediately!
     $('participants-input').value =
-      '민수, 지영, 철수, 영희\n도윤, 서연, 하준, 지아\n시우, 서윤, 예준, 하은';
+      L('민수, 지영, 철수, 영희\n도윤, 서연, 하준, 지아\n시우, 서윤, 예준, 하은', 'Liam, Olivia, Noah, Emma\nOliver, Ava, Elijah, Sophia\nJames, Mia, Lucas, Amelia');
     renderRosterPreview();
     startLobbyPreviewLoop();
   }
