@@ -70,7 +70,7 @@ PAIRS = [
     ('title="선두권 추적">선두<', 'title="Follow the leaders">Leaders<'),
     ('title="전체 트랙 보기">전체맵<', 'title="Show the whole track">Full map<'),
     ('title="하위권 추적">꼴찌<', 'title="Follow the back of the pack">Last<'),
-    ('title="이름표 표시 모드">이름:스마트<', 'title="Name tag mode">Names: smart<'),
+    ('title="이름표 표시 모드">이름:전체<', 'title="Name tag mode">Names: all<'),
     ('title="배속 전환"', 'title="Toggle speed"'),
     ('id="btn-race-sfx" class="px-btn px-btn-xs active" title="효과음"', 'id="btn-race-sfx" class="px-btn px-btn-xs active" title="Sound effects"'),
     ('id="btn-race-bgm" class="px-btn px-btn-xs active" title="배경음악"', 'id="btn-race-bgm" class="px-btn px-btn-xs active" title="Music"'),
