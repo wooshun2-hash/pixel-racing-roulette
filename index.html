@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIXEL GRAND PRIX — 도트 레이싱 룰렛</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="crt-off">
+  <div class="crt-overlay" aria-hidden="true"></div>
+
+  <!-- ===================== LOBBY / SETUP VIEW ===================== -->
+  <div id="lobby-view" class="view active">
+    <header class="arcade-header">
+      <div class="header-left">
+        <div class="logo-badge">16-BIT</div>
+        <div class="title-stack">
+          <h1 class="pixel-title">PIXEL GRAND PRIX</h1>
+          <p class="pixel-subtitle">도트 자동차 레이싱 룰렛 · MAX 99 RACERS</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <button id="btn-lobby-crt" class="px-btn px-btn-sm" title="CRT 스캔라인 효과">CRT: OFF</button>
+        <button id="btn-lobby-sfx" class="px-btn px-btn-sm active" title="효과음">SFX: ON</button>
+        <button id="btn-lobby-bgm" class="px-btn px-btn-sm active" title="배경음악">BGM: ON</button>
+      </div>
+    </header>
+
+    <main class="lobby-grid">
+      <!-- LEFT COLUMN: PARTICIPANTS -->
+      <section class="px-panel panel-participants">
+        <div class="panel-header">
+          <span class="panel-title">🏁 참가자 입력 (ENTRANT GRID)</span>
+          <span id="participant-count-badge" class="count-badge">0 / 99</span>
+        </div>
+
+        <div class="input-guide">
+          이름이나 룰렛 항목을 <strong>줄바꿈</strong> 또는 <strong>콤마(,)</strong>로 구분해 입력하세요. (최소 2명 ~ 최대 99명)
+        </div>
+
+        <textarea
+          id="participants-input"
+          class="px-textarea"
+          spellcheck="false"
+          placeholder="예시:&#10;민수, 지영, 철수, 영희&#10;호진&#10;서연, 도윤, 하은"
+        ></textarea>
+
+        <div id="limit-warning" class="limit-warning hidden">
+          ⚠ 99명을 초과한 항목은 자동으로 제외되어 상위 99명만 출전합니다!
+        </div>
+
+        <div class="quick-actions">
+          <span class="quick-label">프리셋:</span>
+          <button class="px-btn px-btn-xs" data-preset="8">8명</button>
+          <button class="px-btn px-btn-xs" data-preset="20">20명</button>
+          <button class="px-btn px-btn-xs" data-preset="50">50명</button>
+          <button class="px-btn px-btn-xs px-btn-gold" data-preset="99">99명 풀그리드</button>
+          <span class="quick-divider"></span>
+          <button id="btn-shuffle" class="px-btn px-btn-xs">🔀 섞기</button>
+          <button id="btn-dedupe" class="px-btn px-btn-xs">✨ 중복제거</button>
+          <button id="btn-clear" class="px-btn px-btn-xs px-btn-danger">🗑 초기화</button>
+        </div>
+
+        <div class="roster-header">
+          <span>출전 명단 미리보기</span>
+          <span id="roster-hint" class="muted-text">랜덤 도트 머신 자동 배정</span>
+        </div>
+        <div id="roster-preview" class="roster-preview"></div>
+      </section>
+
+      <!-- RIGHT COLUMN: MAPS & RACE CONFIG -->
+      <section class="lobby-right-col">
+        <div class="px-panel panel-maps">
+          <div class="panel-header">
+            <span class="panel-title">🗺️ 트랙 선택 (5 CIRCUITS)</span>
+            <span id="selected-map-meta" class="map-meta-badge">그랑프리 서킷</span>
+          </div>
+
+          <div class="map-stage">
+            <div class="map-preview-frame">
+              <canvas id="lobby-map-preview" width="440" height="240"></canvas>
+              <div class="map-preview-overlay">
+                <div id="preview-map-name" class="preview-map-name">그랑프리 서킷</div>
+                <div id="preview-map-desc" class="preview-map-desc">클래식 F1 아스팔트와 고속 시케인</div>
+              </div>
+              <div id="preview-map-tags" class="preview-map-tags"></div>
+            </div>
+
+            <div id="map-cards" class="map-cards"></div>
+          </div>
+        </div>
+
+        <div class="px-panel panel-settings">
+          <div class="panel-header">
+            <span class="panel-title">⚙️ 레이스 규칙 (RACE RULES)</span>
+            <span class="muted-text">부스터 · 폭발 · 트랙이탈 랜덤 발생</span>
+          </div>
+
+          <div class="settings-grid">
+            <div class="setting-group">
+              <label class="setting-label">당첨 기준</label>
+              <div class="segmented" data-setting="winMode">
+                <button class="seg-btn active" data-value="first">🏆 1등 우승</button>
+                <button class="seg-btn" data-value="last">💀 꼴찌 당첨</button>
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <label class="setting-label">목표 주행 시간</label>
+              <div class="segmented" data-setting="duration">
+                <button class="seg-btn" data-value="35">⚡ 35초</button>
+                <button class="seg-btn active" data-value="60">⏱ 1분</button>
+                <button class="seg-btn" data-value="90">🔥 90초</button>
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <label class="setting-label">돌발 이벤트 강도</label>
+              <div class="segmented" data-setting="chaos">
+                <button class="seg-btn" data-value="normal">보통</button>
+                <button class="seg-btn active" data-value="high">광란</button>
+                <button class="seg-btn" data-value="insane">대혼란</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="event-legend">
+            <div class="legend-item legend-boost">
+              <span class="legend-icon">🚀</span>
+              <div>
+                <strong>부스터 (BOOST)</strong>
+                <span>니트로 점화! 초고속 질주</span>
+              </div>
+            </div>
+            <div class="legend-item legend-boom">
+              <span class="legend-icon">💥</span>
+              <div>
+                <strong>폭발 (BOOM)</strong>
+                <span>엔진 폭파! 스핀 후 재시동</span>
+              </div>
+            </div>
+            <div class="legend-item legend-slip">
+              <span class="legend-icon">🌀</span>
+              <div>
+                <strong>트랙 이탈 (SLIP)</strong>
+                <span>접지력 상실! 코스 밖으로 미끄러짐</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="start-row">
+            <button id="btn-start-race" class="px-btn-start">
+              <span class="start-flag">🏁</span>
+              <span>RACE START!</span>
+              <span id="start-btn-sub" class="start-sub">8명 · 약 1분</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================== LIVE RACE VIEW ===================== -->
+  <div id="race-view" class="view">
+    <header class="race-hud-top">
+      <div class="hud-brand">
+        <button id="btn-back-lobby" class="px-btn px-btn-sm">◀ 로비</button>
+        <div class="hud-track-info">
+          <span id="hud-map-name" class="hud-map-name">그랑프리 서킷</span>
+          <span id="hud-mode-pill" class="hud-pill">🏆 1등 우승</span>
+        </div>
+      </div>
+
+      <div class="hud-center-telemetry">
+        <div class="telemetry-box">
+          <span class="tel-label">LAP</span>
+          <span id="hud-lap" class="tel-val">1/3</span>
+        </div>
+        <div class="telemetry-box telemetry-time">
+          <span class="tel-label">TIME</span>
+          <span id="hud-time" class="tel-val">00:00.0</span>
+        </div>
+        <div class="telemetry-box telemetry-leader">
+          <span class="tel-label" id="hud-leader-label">1ST</span>
+          <span id="hud-leader-name" class="tel-val tel-leader-val">-</span>
+        </div>
+        <div class="telemetry-box telemetry-prog">
+          <span class="tel-label">PROGRESS</span>
+          <div class="hud-progress-track">
+            <div id="hud-progress-fill" class="hud-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <div class="hud-btn-group">
+          <button id="btn-cam-leader" class="px-btn px-btn-xs active" title="선두권 추적">선두</button>
+          <button id="btn-cam-full" class="px-btn px-btn-xs" title="전체 트랙 보기">전체맵</button>
+          <button id="btn-cam-tail" class="px-btn px-btn-xs" title="하위권 추적">꼴찌</button>
+        </div>
+        <button id="btn-labels" class="px-btn px-btn-xs" title="이름표 표시 모드">이름:스마트</button>
+        <button id="btn-speed" class="px-btn px-btn-xs" title="배속 전환">1x</button>
+        <button id="btn-race-sfx" class="px-btn px-btn-xs active" title="효과음">SFX</button>
+        <button id="btn-race-bgm" class="px-btn px-btn-xs active" title="배경음악">BGM</button>
+        <button id="btn-race-crt" class="px-btn px-btn-xs" title="CRT 효과">CRT</button>
+        <button id="btn-restart-race" class="px-btn px-btn-xs px-btn-gold" title="즉시 재시작">🔄</button>
+      </div>
+    </header>
+
+    <div class="race-main-area">
+      <!-- MAIN PIXEL CANVAS STAGE -->
+      <div class="race-stage" id="race-stage">
+        <canvas id="race-canvas"></canvas>
+
+        <!-- CAMERA FOLLOW BANNER -->
+        <div id="follow-banner" class="follow-banner hidden">
+          <span id="follow-banner-text">🎯 추적 중: 민수</span>
+          <button id="btn-unfollow" class="px-btn px-btn-xs">해제</button>
+        </div>
+
+        <!-- LIVE EVENT FEED -->
+        <div id="event-feed" class="event-feed"></div>
+
+        <!-- MINIMAP -->
+        <div class="minimap-box" id="minimap-box" title="클릭하여 전체맵/추적 전환">
+          <div class="minimap-title">RADAR</div>
+          <canvas id="minimap-canvas" width="210" height="140"></canvas>
+        </div>
+
+        <!-- BIG ARCADE ANNOUNCEMENT (3-2-1-GO, FINAL LAP, FINISH) -->
+        <div id="race-banner" class="race-banner hidden">
+          <div id="race-banner-lights" class="start-lights hidden">
+            <span class="light-lamp"></span>
+            <span class="light-lamp"></span>
+            <span class="light-lamp"></span>
+          </div>
+          <div id="race-banner-text" class="race-banner-text">READY</div>
+          <div id="race-banner-sub" class="race-banner-sub"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT LEADERBOARD SIDEBAR -->
+      <aside class="race-sidebar" id="race-sidebar">
+        <div class="sidebar-header">
+          <span>📊 LIVE RANKING</span>
+          <span id="sidebar-racers-count" class="count-badge">0</span>
+        </div>
+        <div class="sidebar-search-wrap">
+          <input id="leaderboard-search" class="px-input-sm" type="text" placeholder="참가자 검색 / 클릭 추적..." />
+        </div>
+        <div id="leaderboard-list" class="leaderboard-list"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ===================== RESULTS / PODIUM MODAL ===================== -->
+  <div id="results-modal" class="modal-backdrop hidden">
+    <div class="px-panel results-dialog">
+      <div class="results-header">
+        <div class="results-badge" id="results-mode-badge">🏆 GRAND PRIX WINNER</div>
+        <h2 id="results-headline" class="results-headline">민수 우승!</h2>
+        <p id="results-subline" class="results-subline">그랑프리 서킷 · 완주 시간 01:00.4</p>
+      </div>
+
+      <div class="results-body">
+        <!-- PODIUM / SPOTLIGHT -->
+        <div id="podium-section" class="podium-section"></div>
+
+        <!-- FUN AWARDS -->
+        <div id="awards-row" class="awards-row"></div>
+
+        <!-- FULL RANKINGS TABLE -->
+        <div class="results-table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>순위</th>
+                <th>참가자</th>
+                <th>기록 / 진행</th>
+                <th>🚀</th>
+                <th>💥</th>
+                <th>🌀</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="results-footer">
+        <button id="btn-rematch" class="px-btn px-btn-gold">🔄 같은 멤버로 재경기</button>
+        <button id="btn-eliminate-winner" class="px-btn px-btn-accent">✂️ 당첨자 제외하고 다음 라운드</button>
+        <button id="btn-results-lobby" class="px-btn">⚙️ 설정으로 돌아가기</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="src/audio.js"></script>
+  <script src="src/maps.js"></script>
+  <script src="src/sprites.js"></script>
+  <script src="src/engine.js"></script>
+  <script src="src/ui.js"></script>
+</body>
+</html>
