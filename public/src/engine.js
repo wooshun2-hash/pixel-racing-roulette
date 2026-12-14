@@ -578,7 +578,7 @@
           this.cb.onRaceEvent({
             type: 'boost',
             icon: '🚀',
-            text: `${r.name} 부스터 점화!`,
+            text: L(`${r.name} 부스터 점화!`, `${r.name} hits the nitro!`),
           });
         }
       }
@@ -637,7 +637,7 @@
           this.cb.onRaceEvent({
             type: 'boom',
             icon: '💥',
-            text: `${r.name} 엔진 대폭발!`,
+            text: L(`${r.name} 엔진 대폭발!`, `${r.name}'s engine blew up!`),
           });
         }
       }
@@ -665,7 +665,7 @@
           this.cb.onRaceEvent({
             type: 'slip',
             icon: '🌀',
-            text: `${r.name} 트랙 밖으로 미끄러짐!`,
+            text: L(`${r.name} 트랙 밖으로 미끄러짐!`, `${r.name} slid off the track!`),
           });
         }
       }
@@ -739,10 +739,10 @@
           window.PixelRace.Audio.startBgm(true); // faster final lap BGM!
         }
         if (this.cb.onBanner) {
-          this.cb.onBanner('FINAL LAP!', '마지막 바퀴 — 막판 대역전 찬스!', 1900);
+          this.cb.onBanner('FINAL LAP!', L('마지막 바퀴 — 막판 대역전 찬스!', 'Last lap — anything can happen!'), 1900);
         }
         if (this.cb.onRaceEvent) {
-          this.cb.onRaceEvent({ type: 'lap', icon: '🏁', text: 'FINAL LAP 돌입! 속도 상승!' });
+          this.cb.onRaceEvent({ type: 'lap', icon: '🏁', text: L('FINAL LAP 돌입! 속도 상승!', 'FINAL LAP! Speeds are climbing!') });
         }
       }
 
@@ -753,7 +753,7 @@
           this.phase = 'finishing';
           this.finishGraceTimer = 2.6;
           if (this.cb.onBanner) {
-            this.cb.onBanner('FINISH!', `🏆 1등 우승: ${leader.name}`, 2400);
+            this.cb.onBanner('FINISH!', L(`🏆 1등 우승: ${leader.name}`, `🏆 Winner: ${leader.name}`), 2400);
           }
           if (window.PixelRace.Audio) {
             window.PixelRace.Audio.stopBgm();
@@ -774,7 +774,7 @@
           this.finishGraceTimer = 2.2;
           const lastRacer = this.sortedRacers[this.sortedRacers.length - 1];
           if (this.cb.onBanner) {
-            this.cb.onBanner('FINISH!', `💀 꼴찌 당첨: ${lastRacer.name}`, 2200);
+            this.cb.onBanner('FINISH!', L(`💀 꼴찌 당첨: ${lastRacer.name}`, `💀 Last place: ${lastRacer.name}`), 2200);
           }
           if (window.PixelRace.Audio) {
             window.PixelRace.Audio.stopBgm();

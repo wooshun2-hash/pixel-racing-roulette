@@ -4,12 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PIXEL GRAND PRIX — 도트 레이싱 룰렛</title>
+  <meta name="description" content="최대 99명이 도트 자동차로 달리는 레이싱 룰렛. 부스터·폭발·트랙 이탈 돌발 이벤트 속에서 1등 우승 또는 꼴찌 당첨자를 공정하게 뽑아요." />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="alternate" hreflang="ko" href="https://race.chubbyedu.com/" />
+  <link rel="alternate" hreflang="en" href="https://race.chubbyedu.com/en/" />
 </head>
 <body class="crt-off">
   <div class="crt-overlay" aria-hidden="true"></div>
@@ -25,6 +28,8 @@
         </div>
       </div>
       <div class="header-controls">
+        <a class="hub-link" href="https://chubbyedu.com/" target="_blank" rel="noopener" title="ChubbyEdu의 다른 학급 도구 둘러보기">ChubbyEdu ↗</a>
+        <nav class="langs" aria-label="언어"><a href="./" aria-current="page" hreflang="ko">한국어</a><a href="en/" hreflang="en">EN</a></nav>
         <button id="btn-lobby-crt" class="px-btn px-btn-sm" title="CRT 스캔라인 효과">CRT: OFF</button>
         <button id="btn-lobby-sfx" class="px-btn px-btn-sm active" title="효과음">SFX: ON</button>
         <button id="btn-lobby-bgm" class="px-btn px-btn-sm active" title="배경음악">BGM: ON</button>
@@ -300,6 +305,7 @@
     </div>
   </div>
 
+  <script src="src/i18n.js"></script>
   <script src="src/audio.js"></script>
   <script src="src/maps.js"></script>
   <script src="src/sprites.js"></script>

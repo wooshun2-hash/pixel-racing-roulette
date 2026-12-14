@@ -10,8 +10,12 @@
 - **아케이드 UI & 16비트 칩튠 사운드**: 실시간 99명 리더보드, 차량 클릭 추적, 레이더 미니맵, 스마트 이름표, 1등 우승/꼴찌 당첨 모드, 당첨자 제외 연속 라운드
 
 ## 라이브 데모
-- https://race.chubbyedu.com
+- 한국어: https://race.chubbyedu.com
+- English: https://race.chubbyedu.com/en/
 - https://pixel-racing-roulette.wooshun2-classroom.workers.dev
+
+## 영어판
+`public/src/*.js`의 화면 문구는 `L("한국어", "English")`로 두 언어가 함께 들어 있고 `<html lang>`에 따라 바뀝니다. 영어판 `public/en/index.html`은 한국어판을 고친 뒤 `python3 scripts/make-en.py`로 다시 만듭니다.
 
 ## 로컬 실행
 ```bash
