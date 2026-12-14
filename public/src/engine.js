@@ -89,6 +89,7 @@
 
       this.map = window.PixelRace.Maps.getById(config.mapId);
       this.winMode = config.winMode || 'first';
+      this.pickCount = Math.max(1, Math.min((config.participants.length || 2) - 1, Number(config.pickCount) || 1));
       this.targetDuration = Number(config.duration) || 60;
       this.chaosLevel = config.chaos || 'high';
       this.speedMult = config.speedMult || 1;
@@ -406,13 +407,13 @@
           Math.sin(this.raceTime * r.waveFreqA + r.wavePhaseA) * 0.10 +
           Math.sin(this.raceTime * r.waveFreqB + r.wavePhaseB) * 0.07;
 
-        // Pack compression keeps the field close so places keep swapping (same rule for every car, so odds stay equal).
+        // Catch-up push for cars behind the pack (front runners are never slowed; same rule for every car).
         // Strong early, still present on the last lap, gone only for the final sprint.
         let elastic = 0;
         if (progressFrac < 0.94) {
           const rubberStrength = 0.2 * (progressFrac < 0.6 ? 1 : 1 - ((progressFrac - 0.6) / 0.34) * 0.75);
           const gapFromPack = medianS - r.s;
-          elastic = clamp((gapFromPack / (geom.totalLength * 0.18)) * rubberStrength, -rubberStrength * 0.8, rubberStrength);
+          elastic = clamp((gapFromPack / (geom.totalLength * 0.18)) * rubberStrength, 0, rubberStrength);
         }
 
         // Slight slowdown on sharp corners unless boosting
@@ -437,8 +438,10 @@
           if (r.eventCooldown <= 0 && this.raceTime > 1.8) {
             const cornerBoostForSlip = 1 + pt.curvature * 1.4;
             const pBoost = rates.boost * bias.boost * dt;
-            const pBoom = rates.boom * bias.boom * dt;
-            const pSlip = rates.slip * bias.slip * cornerBoostForSlip * dt;
+            // Front runners are far more accident-prone, so 1st place never feels safe (rank-based, same rule for all)
+            const hazard = r.rank === 1 ? 4 : r.rank <= 3 ? 1.8 : 1;
+            const pBoom = rates.boom * bias.boom * hazard * dt;
+            const pSlip = rates.slip * bias.slip * cornerBoostForSlip * hazard * dt;
             const roll = Math.random();
 
             if (roll < pBoost) {
@@ -759,12 +762,15 @@
 
       if (this.winMode === 'first') {
         // Trigger finishing grace window once 1st place crosses
-        if (!this.finishTriggered && this.finishedCount >= 1) {
+        if (!this.finishTriggered && this.finishedCount >= this.pickCount) {
           this.finishTriggered = true;
           this.phase = 'finishing';
           this.finishGraceTimer = 2.6;
           if (this.cb.onBanner) {
-            this.cb.onBanner('FINISH!', L(`🏆 1등 우승: ${leader.name}`, `🏆 Winner: ${leader.name}`), 2400);
+            const sub = this.pickCount === 1
+              ? L(`🏆 1등 우승: ${leader.name}`, `🏆 Winner: ${leader.name}`)
+              : L(`🏆 상위 ${this.pickCount}명 확정!`, `🏆 Top ${this.pickCount} decided!`);
+            this.cb.onBanner('FINISH!', sub, 2400);
           }
           if (window.PixelRace.Audio) {
             window.PixelRace.Audio.stopBgm();
@@ -779,13 +785,16 @@
         }
       } else {
         // 'last' mode: wait until everyone except the final 1 finishes (or all finish)
-        if (!this.finishTriggered && this.finishedCount >= this.racers.length - 1) {
+        if (!this.finishTriggered && this.finishedCount >= this.racers.length - this.pickCount) {
           this.finishTriggered = true;
           this.phase = 'finishing';
           this.finishGraceTimer = 2.2;
           const lastRacer = this.sortedRacers[this.sortedRacers.length - 1];
           if (this.cb.onBanner) {
-            this.cb.onBanner('FINISH!', L(`💀 꼴찌 당첨: ${lastRacer.name}`, `💀 Last place: ${lastRacer.name}`), 2200);
+            const sub = this.pickCount === 1
+              ? L(`💀 꼴찌 당첨: ${lastRacer.name}`, `💀 Last place: ${lastRacer.name}`)
+              : L(`💀 하위 ${this.pickCount}명 확정!`, `💀 Bottom ${this.pickCount} decided!`);
+            this.cb.onBanner('FINISH!', sub, 2200);
           }
           if (window.PixelRace.Audio) {
             window.PixelRace.Audio.stopBgm();
@@ -810,6 +819,7 @@
         this.cb.onRaceFinished({
           map: this.map,
           winMode: this.winMode,
+          pickCount: this.pickCount,
           raceTime: this.raceTime,
           totalRaceDist: this.totalRaceDist,
           standings: this.sortedRacers.slice(),

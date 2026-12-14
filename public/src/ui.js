@@ -40,6 +40,7 @@
   const state = {
     selectedMapId: window.PixelRace.Maps.list[0].id,
     winMode: 'first',
+    pickCount: 1,
     duration: 60,
     chaos: 'high',
     speedMult: 1,
@@ -126,10 +127,15 @@
       preview.innerHTML = html;
     }
 
+    state.pickCount = Math.max(1, Math.min(Math.max(1, list.length - 1), state.pickCount));
+    $('pick-count-val').textContent = state.pickCount;
+    $('pick-minus').disabled = state.pickCount <= 1;
+    $('pick-plus').disabled = state.pickCount >= Math.max(1, list.length - 1);
+
     const startBtn = $('btn-start-race');
     startBtn.disabled = list.length < 2;
     const durLabel = state.duration === 60 ? L('약 1분', 'about 1 min') : L(`약 ${state.duration}초`, `about ${state.duration}s`);
-    $('start-btn-sub').textContent = L(`${list.length}명 · ${durLabel}`, `${list.length} racers · ${durLabel}`);
+    $('start-btn-sub').textContent = L(`${list.length}명 · ${state.pickCount}명 당첨 · ${durLabel}`, `${list.length} racers · pick ${state.pickCount} · ${durLabel}`);
   }
 
   function setPreset(count) {
@@ -391,6 +397,16 @@
     listEl.innerHTML = html.join('');
   }
 
+  function modeLabel(winMode, n) {
+    if (winMode === 'last') return n === 1 ? L('💀 꼴찌 당첨', '💀 Last place') : L(`💀 하위 ${n}명`, `💀 Bottom ${n}`);
+    return n === 1 ? L('🏆 1등 우승', '🏆 Winner') : L(`🏆 상위 ${n}명`, `🏆 Top ${n}`);
+  }
+
+  function pickedOf(result) {
+    const n = result.pickCount || 1;
+    return result.winMode === 'last' ? result.standings.slice(-n).reverse() : result.standings.slice(0, n);
+  }
+
   function launchRace() {
     if (state.participants.length < 2) return;
     window.PixelRace.Audio.playClick();
@@ -403,7 +419,7 @@
     $('follow-banner').classList.add('hidden');
 
     $('hud-map-name').textContent = map.name;
-    $('hud-mode-pill').textContent = state.winMode === 'last' ? L('💀 꼴찌 당첨', '💀 Last place') : L('🏆 1등 우승', '🏆 Winner');
+    $('hud-mode-pill').textContent = modeLabel(state.winMode, state.pickCount);
     $('hud-leader-label').textContent = state.winMode === 'last' ? 'LAST' : '1ST';
     $('sidebar-racers-count').textContent = L(`${state.participants.length}명`, `${state.participants.length}`);
 
@@ -412,6 +428,7 @@
       mapId: state.selectedMapId,
       participants: state.participants,
       winMode: state.winMode,
+      pickCount: state.pickCount,
       duration: state.duration,
       chaos: state.chaos,
       speedMult: state.speedMult,
@@ -445,12 +462,24 @@
   function showResultsModal(result) {
     const { standings, winMode, map, totalRaceDist } = result;
     const isLastMode = winMode === 'last';
-    const picked = isLastMode ? standings[standings.length - 1] : standings[0];
+    const pickedList = pickedOf(result);
+    const picked = pickedList[0];
+    const pickedIds = new Set(pickedList.map((r) => r.id));
+    const n = pickedList.length;
 
-    $('results-mode-badge').textContent = isLastMode ? '💀 LAST PLACE PICKED' : '🏆 GRAND PRIX WINNER';
-    $('results-headline').textContent = isLastMode
-      ? L(`💀 ${picked.name} 꼴찌 당첨!`, `💀 ${picked.name} came last!`)
-      : L(`🏆 ${picked.name} 1등 우승!`, `🏆 ${picked.name} wins!`);
+    $('results-mode-badge').textContent = isLastMode
+      ? (n === 1 ? '💀 LAST PLACE PICKED' : `💀 BOTTOM ${n} PICKED`)
+      : (n === 1 ? '🏆 GRAND PRIX WINNER' : `🏆 TOP ${n} PICKED`);
+    $('results-headline').textContent = n === 1
+      ? (isLastMode
+        ? L(`💀 ${picked.name} 꼴찌 당첨!`, `💀 ${picked.name} came last!`)
+        : L(`🏆 ${picked.name} 1등 우승!`, `🏆 ${picked.name} wins!`))
+      : (isLastMode ? L(`💀 하위 ${n}명 당첨!`, `💀 Bottom ${n} picked!`) : L(`🏆 상위 ${n}명 당첨!`, `🏆 Top ${n} picked!`));
+    const pickedEl = $('results-picked');
+    pickedEl.innerHTML = n === 1 ? '' : pickedList
+      .map((r) => `<span class="picked-chip"><span class="roster-swatch" style="background:${r.colorHex}"></span>#${r.rank} ${escapeHtml(r.name)}</span>`)
+      .join('');
+    pickedEl.classList.toggle('hidden', n === 1);
     $('results-subline').textContent = L(`${map.name} · 참가자 ${standings.length}명 · 경기 시간 ${formatTime(result.raceTime)}`, `${map.name} · ${standings.length} racers · Race time ${formatTime(result.raceTime)}`);
 
     // Build Podium
@@ -458,18 +487,20 @@
     podium.innerHTML = '';
 
     if (isLastMode) {
-      const slot = document.createElement('div');
-      slot.className = 'podium-slot podium-last';
-      const carWrap = document.createElement('div');
-      carWrap.className = 'podium-car-wrap';
-      carWrap.appendChild(createCarPreviewCanvas(picked.bodyKey, picked.paletteIdx));
-      slot.appendChild(carWrap);
-      slot.innerHTML += `
-        <div class="podium-name">${escapeHtml(picked.name)}</div>
-        <div class="podium-time">RANK #${standings.length}</div>
-        <div class="podium-block">PICKED!</div>
-      `;
-      podium.appendChild(slot);
+      for (const lr of pickedList.slice(0, 3)) {
+        const slot = document.createElement('div');
+        slot.className = 'podium-slot podium-last';
+        const carWrap = document.createElement('div');
+        carWrap.className = 'podium-car-wrap';
+        carWrap.appendChild(createCarPreviewCanvas(lr.bodyKey, lr.paletteIdx));
+        slot.appendChild(carWrap);
+        const nameEl = document.createElement('div');
+        nameEl.className = 'podium-name';
+        nameEl.textContent = lr.name;
+        slot.appendChild(nameEl);
+        slot.insertAdjacentHTML('beforeend', `<div class="podium-time">RANK #${lr.rank}</div><div class="podium-block">PICKED!</div>`);
+        podium.appendChild(slot);
+      }
     } else {
       // Display order: 2nd (left), 1st (center), 3rd (right)
       const order = [
@@ -537,7 +568,7 @@
     const tbody = $('results-tbody');
     tbody.innerHTML = standings
       .map((r) => {
-        const isWinner = r.id === picked.id;
+        const isWinner = pickedIds.has(r.id);
         const pct = Math.min(100, Math.max(0, Math.round((r.s / totalRaceDist) * 100)));
         const rec = r.finished ? formatTime(r.finishTime) : `${pct}%`;
         return `<tr class="${isWinner ? 'winner-row' : ''}">
@@ -556,7 +587,7 @@
       })
       .join('');
 
-    $('btn-eliminate-winner').disabled = state.participants.length <= 2;
+    $('btn-eliminate-winner').disabled = state.participants.length - n < 2;
     $('results-modal').classList.remove('hidden');
   }
 
@@ -620,6 +651,15 @@
       renderRosterPreview();
       window.PixelRace.Audio.playClick();
     });
+
+    // Pick count stepper
+    const stepPick = (d) => {
+      state.pickCount += d;
+      renderRosterPreview();
+      window.PixelRace.Audio.playClick();
+    };
+    $('pick-minus').addEventListener('click', () => stepPick(-1));
+    $('pick-plus').addEventListener('click', () => stepPick(1));
 
     // Segmented settings
     document.querySelectorAll('.segmented').forEach((group) => {
@@ -729,19 +769,10 @@
     $('btn-rematch').addEventListener('click', launchRace);
     $('btn-results-lobby').addEventListener('click', returnToLobby);
     $('btn-eliminate-winner').addEventListener('click', () => {
-      if (!state.lastResult || state.participants.length <= 2) return;
-      const { standings, winMode } = state.lastResult;
-      const picked = winMode === 'last' ? standings[standings.length - 1] : standings[0];
-      // Remove first matching occurrence of picked name
-      let removed = false;
-      const remaining = [];
-      for (const p of state.participants) {
-        if (!removed && p.id === picked.id) {
-          removed = true;
-          continue;
-        }
-        remaining.push(p.name);
-      }
+      if (!state.lastResult) return;
+      const pickedIds = new Set(pickedOf(state.lastResult).map((r) => r.id));
+      const remaining = state.participants.filter((p) => !pickedIds.has(p.id)).map((p) => p.name);
+      if (remaining.length < 2) return;
       $('participants-input').value = remaining.join('\n');
       renderRosterPreview();
       launchRace();
