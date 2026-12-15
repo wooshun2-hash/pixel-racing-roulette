@@ -139,12 +139,27 @@
     $('start-btn-sub').textContent = L(`${list.length}명 · ${state.pickCount}명 당첨 · ${durLabel}`, `${list.length} racers · pick ${state.pickCount} · ${durLabel}`);
   }
 
+  // The roster is saved in this browser whenever the teacher edits it, and comes back on the next visit.
+  // Removing picks for the next round does not overwrite it.
+  const ROSTER_KEY = 'race-roster';
+  function saveRoster() {
+    try {
+      const v = $('participants-input').value;
+      if (v.trim()) localStorage.setItem(ROSTER_KEY, v);
+      else localStorage.removeItem(ROSTER_KEY);
+    } catch (e) { /* storage blocked */ }
+  }
+  function loadRoster() {
+    try { return localStorage.getItem(ROSTER_KEY); } catch (e) { return null; }
+  }
+
   function setPreset(count) {
     const names = [];
     for (let i = 0; i < count; i++) {
       names.push(SAMPLE_NAMES[i] || L(`레이서${i + 1}`, `Racer ${i + 1}`));
     }
     $('participants-input').value = count <= 12 ? names.join(', ') : names.join('\n');
+    saveRoster();
     renderRosterPreview();
     window.PixelRace.Audio.playClick();
   }
@@ -624,7 +639,10 @@
 
   function bindEvents() {
     // Participants textarea
-    $('participants-input').addEventListener('input', renderRosterPreview);
+    $('participants-input').addEventListener('input', () => {
+      saveRoster();
+      renderRosterPreview();
+    });
 
     // Preset buttons
     document.querySelectorAll('[data-preset]').forEach((btn) => {
@@ -639,6 +657,7 @@
         [names[i], names[j]] = [names[j], names[i]];
       }
       $('participants-input').value = names.join('\n');
+      saveRoster();
       renderRosterPreview();
       window.PixelRace.Audio.playClick();
     });
@@ -653,12 +672,14 @@
         }
       }
       $('participants-input').value = unique.join('\n');
+      saveRoster();
       renderRosterPreview();
       window.PixelRace.Audio.playClick();
     });
 
     $('btn-clear').addEventListener('click', () => {
       $('participants-input').value = '';
+      saveRoster();
       renderRosterPreview();
       window.PixelRace.Audio.playClick();
     });
@@ -806,8 +827,8 @@
     syncToggleButtons();
     applyLabelSize();
 
-    // Pre-populate a friendly default 12-racer comma+newline example so user can start immediately!
-    $('participants-input').value =
+    // Saved roster from an earlier visit, or a friendly 12-racer example so the user can start immediately
+    $('participants-input').value = loadRoster() ||
       L('민수, 지영, 철수, 영희\n도윤, 서연, 하준, 지아\n시우, 서윤, 예준, 하은', 'Liam, Olivia, Noah, Emma\nOliver, Ava, Elijah, Sophia\nJames, Mia, Lucas, Amelia');
     renderRosterPreview();
     startLobbyPreviewLoop();
