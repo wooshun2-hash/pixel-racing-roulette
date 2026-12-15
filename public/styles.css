@@ -1419,3 +1419,15 @@ body.crt-on .crt-overlay {
 
 .hud-pill,
 .hud-map-name { white-space: nowrap; }
+
+/* Bigger names in the live ranking when the text size is raised */
+#race-view[data-label-size="L"] .lb-name { font-size: 14px; }
+#race-view[data-label-size="XL"] .lb-name { font-size: 17px; }
+#race-view[data-label-size="XL"] .lb-row { padding-top: 6px; padding-bottom: 6px; }
+
+/* Keep the race bar on one line with the text-size button */
+.race-hud-top { gap: 8px; }
+.hud-center-telemetry { gap: 6px; }
+.telemetry-box { padding: 4px 7px; }
+.hud-progress-track { width: 64px; }
+.hud-actions { gap: 4px; }
