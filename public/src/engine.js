@@ -54,7 +54,7 @@
       this.cameraMode = 'leader'; // 'leader' | 'full' | 'tail'
       this.followRacerId = null;
       this.labelMode = 'all'; // 'all' | 'smart' | 'off'
-      this.labelScale = 1.5; // name tag size multiplier
+      this.labelScale = 1.9; // name tag size multiplier
 
       // Timers & Telemetry
       this.countdownTimer = 0;

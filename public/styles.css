@@ -1421,8 +1421,9 @@ body.crt-on .crt-overlay {
 .hud-map-name { white-space: nowrap; }
 
 /* Bigger names in the live ranking when the text size is raised */
-#race-view[data-label-size="L"] .lb-name { font-size: 14px; }
-#race-view[data-label-size="XL"] .lb-name { font-size: 17px; }
+#race-view[data-label-size="M"] .lb-name { font-size: 14px; }
+#race-view[data-label-size="L"] .lb-name { font-size: 16px; }
+#race-view[data-label-size="XL"] .lb-name { font-size: 19px; }
 #race-view[data-label-size="XL"] .lb-row { padding-top: 6px; padding-bottom: 6px; }
 
 /* Keep the race bar on one line with the text-size button */

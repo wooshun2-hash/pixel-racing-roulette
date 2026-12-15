@@ -423,7 +423,7 @@
     return result.winMode === 'last' ? result.standings.slice(-n).reverse() : result.standings.slice(0, n);
   }
 
-  const LABEL_SIZES = { M: 1.1, L: 1.5, XL: 2.1 };
+  const LABEL_SIZES = { M: 1.4, L: 1.9, XL: 2.6 };
   function applyLabelSize() {
     if (!LABEL_SIZES[state.labelSize]) state.labelSize = 'L';
     const names = L({ M: '글자:보통', L: '글자:크게', XL: '글자:아주 크게' }, { M: 'Aa M', L: 'Aa L', XL: 'Aa XL' });
