@@ -45,6 +45,7 @@
     chaos: 'high',
     speedMult: 1,
     labelMode: 'all',
+    labelSize: (() => { try { return localStorage.getItem('race-label-size') || 'L'; } catch (e) { return 'L'; } })(),
     crtOn: false,
     sfxOn: true,
     bgmOn: true,
@@ -407,6 +408,15 @@
     return result.winMode === 'last' ? result.standings.slice(-n).reverse() : result.standings.slice(0, n);
   }
 
+  const LABEL_SIZES = { M: 1.1, L: 1.5, XL: 2.1 };
+  function applyLabelSize() {
+    if (!LABEL_SIZES[state.labelSize]) state.labelSize = 'L';
+    const names = L({ M: '글자:보통', L: '글자:크게', XL: '글자:아주 크게' }, { M: 'Aa M', L: 'Aa L', XL: 'Aa XL' });
+    $('btn-label-size').textContent = names[state.labelSize];
+    $('race-view').dataset.labelSize = state.labelSize;
+    if (engine) engine.setLabelScale(LABEL_SIZES[state.labelSize]);
+  }
+
   function launchRace() {
     if (state.participants.length < 2) return;
     window.PixelRace.Audio.playClick();
@@ -424,6 +434,7 @@
     $('sidebar-racers-count').textContent = L(`${state.participants.length}명`, `${state.participants.length}`);
 
     engine.setLabelMode(state.labelMode);
+    applyLabelSize();
     engine.startRace({
       mapId: state.selectedMapId,
       participants: state.participants,
@@ -733,6 +744,14 @@
     });
 
     // Label mode toggle
+    $('btn-label-size').addEventListener('click', () => {
+      const order = ['M', 'L', 'XL'];
+      state.labelSize = order[(order.indexOf(state.labelSize) + 1) % order.length];
+      try { localStorage.setItem('race-label-size', state.labelSize); } catch (e) { /* private mode */ }
+      applyLabelSize();
+      window.PixelRace.Audio.playClick();
+    });
+
     $('btn-labels').addEventListener('click', () => {
       const order = ['all', 'smart', 'off'];
       const labels = L({ smart: '이름:스마트', all: '이름:전체', off: '이름:숨김' }, { smart: 'Names: smart', all: 'Names: all', off: 'Names: off' });
@@ -785,6 +804,7 @@
     initEngine();
     bindEvents();
     syncToggleButtons();
+    applyLabelSize();
 
     // Pre-populate a friendly default 12-racer comma+newline example so user can start immediately!
     $('participants-input').value =

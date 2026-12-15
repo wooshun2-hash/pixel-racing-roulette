@@ -54,6 +54,7 @@
       this.cameraMode = 'leader'; // 'leader' | 'full' | 'tail'
       this.followRacerId = null;
       this.labelMode = 'all'; // 'all' | 'smart' | 'off'
+      this.labelScale = 1.5; // name tag size multiplier
 
       // Timers & Telemetry
       this.countdownTimer = 0;
@@ -235,6 +236,10 @@
 
     setSpeedMult(mult) {
       this.speedMult = mult;
+    }
+
+    setLabelScale(scale) {
+      this.labelScale = scale;
     }
 
     setLabelMode(mode) {
@@ -1126,9 +1131,14 @@
       // 2. Smart / All Racer Nameplates
       if (this.labelMode === 'off') return;
 
-      ctx.font = 'bold 11px "Galmuri11", monospace';
+      const ls = this.labelScale || 1;
+      const fontPx = Math.round(12 * ls);
+      ctx.font = `bold ${fontPx}px "Galmuri11", monospace`;
       ctx.textAlign = 'center';
       const placedBoxes = [];
+      const padX = Math.round(6 * ls);
+      const swW = Math.max(4, Math.round(4 * ls));
+      const drawList = [];
 
       // Prioritize labels: followed car -> active event -> top ranks (or bottom ranks in 'last' mode)
       const candidates = [];
@@ -1153,10 +1163,10 @@
 
         const label = r.name.length > 12 ? r.name.slice(0, 11) + '…' : r.name;
         const textW = ctx.measureText(label).width;
-        const boxW = Math.ceil(textW) + 12;
-        const boxH = 16;
+        const boxW = Math.ceil(textW) + padX * 2 + swW;
+        const boxH = fontPx + Math.round(6 * ls);
         let bx = Math.round(sp.x - boxW / 2);
-        let by = Math.round(sp.y - 16 * Math.min(this.cam.zoom, 1.8) - 10);
+        let by = Math.round(sp.y - 16 * Math.min(this.cam.zoom, 1.8) - boxH + 6);
 
         // Simple de-overlap check in smart mode
         if (this.labelMode === 'smart' && r.id !== this.followRacerId && r.rank > 3) {
@@ -1171,6 +1181,12 @@
         }
 
         placedBoxes.push({ x: bx, y: by, w: boxW, h: boxH });
+        drawList.push({ r, label, bx, by, boxW, boxH });
+      }
+
+      // Draw back-to-front so the leaders' tags sit on top in a tight pack
+      for (let k = drawList.length - 1; k >= 0; k--) {
+        const { r, label, bx, by, boxW, boxH } = drawList[k];
 
         // Crisp pixel nameplate pill
         ctx.fillStyle = r.id === this.followRacerId ? 'rgba(0, 85, 115, 0.94)' : 'rgba(12, 10, 22, 0.86)';
@@ -1192,10 +1208,10 @@
 
         // Color swatch dot
         ctx.fillStyle = r.colorHex;
-        ctx.fillRect(bx + 3, by + 4, 4, 8);
+        ctx.fillRect(bx + 3, by + Math.round(boxH * 0.25), swW, Math.round(boxH * 0.5));
 
         ctx.fillStyle = r.rank === 1 ? '#ffe87a' : '#ffffff';
-        ctx.fillText(label, bx + boxW / 2 + 2, by + 12);
+        ctx.fillText(label, bx + boxW / 2 + swW / 2 + 1, by + Math.round(boxH / 2 + fontPx * 0.38));
       }
     }
 
