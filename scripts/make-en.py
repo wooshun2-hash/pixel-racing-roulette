@@ -15,7 +15,7 @@ s = (root / "index.html").read_text(encoding="utf-8")
 
 PAIRS = [
     ('<html lang="ko">', '<html lang="en">'),
-    ('<title>PIXEL GRAND PRIX — 도트 레이싱 룰렛</title>', '<title>PIXEL GRAND PRIX — Pixel Racing Roulette</title>'),
+    ('<title>도트 레이싱 룰렛 — PIXEL GRAND PRIX</title>', '<title>Pixel Racing Roulette — PIXEL GRAND PRIX</title>'),
     ('content="최대 99명이 도트 자동차로 달리는 레이싱 룰렛. 부스터·폭발·트랙 이탈 돌발 이벤트 속에서 1등 우승 또는 꼴찌 당첨자를 공정하게 뽑아요."',
      'content="A pixel-art car racing roulette for up to 99 names. Boosts, explosions and spin-outs keep it wild while the winner or last place is picked fairly at random."'),
     ('href="styles.css"', 'href="../styles.css"'),
