@@ -4,6 +4,7 @@
 
 (function () {
   window.PixelRace = window.PixelRace || {};
+  document.documentElement.dataset.k = 'Q2h1YmJ5ZWR17J2YIOyggOyekeusvOyeheuLiOuLpC4=';
 
   const SAMPLE_NAMES = L([
     '민수', '지영', '철수', '영희', '도윤', '서연', '하준', '지아',
