@@ -18,6 +18,8 @@ PAIRS = [
     ('<title>도트 레이싱 룰렛 — PIXEL GRAND PRIX</title>', '<title>Pixel Racing Roulette — PIXEL GRAND PRIX</title>'),
     ('content="최대 99명이 도트 자동차로 달리는 레이싱 룰렛. 부스터·폭발·트랙 이탈 돌발 이벤트 속에서 1등 우승 또는 꼴찌 당첨자를 공정하게 뽑아요."',
      'content="A pixel-art car racing roulette for up to 99 names. Boosts, explosions and spin-outs keep it wild while the winner or last place is picked fairly at random."'),
+    ('<meta name="copyright" content="Chubbyedu의 저작물입니다.">', '<meta name="copyright" content="This is a copyrighted work of Chubbyedu.">'),
+    ('<p hidden>Chubbyedu의 저작물입니다.</p>', '<p hidden>This is a copyrighted work of Chubbyedu.</p>'),
     ('href="styles.css"', 'href="../styles.css"'),
     ('title="ChubbyEdu의 다른 학급 도구 둘러보기">', 'title="Explore more ChubbyEdu classroom tools">'),
     ('href="https://chubbyedu.com/"', 'href="https://chubbyedu.com/en/"'),
